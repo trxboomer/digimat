@@ -1,0 +1,1 @@
+- [Digimat failure behaviour](digimat-failure-behaviour.md) — matrix-continuity failure only logged (run continues), random run times/10–12 h hangs, one licence, no separate generate/mesh
