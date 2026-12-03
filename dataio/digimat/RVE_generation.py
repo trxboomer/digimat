@@ -171,12 +171,17 @@ def _install_root(exe: str) -> Path:
 
 
 def _leftover_pids(install_root: Path, started_after: datetime.datetime) -> list[int]:
-    """Processes run from the Digimat install folder that started during this attempt."""
+    """Processes run from the Digimat install folder that started during this attempt.
+
+    Matches on the last two folder names (e.g. "\\Digimat\\2025.1\\") rather than the
+    full path, because Digimat may report its path in the short Windows form
+    (C:\\MSC~1.SOF\\Digimat\\2025.1\\...) instead of C:\\MSC.Software\\Digimat\\2025.1\\...
+    """
     since = started_after.strftime("%Y-%m-%dT%H:%M:%S")
-    root = str(install_root).replace("'", "''")
+    tail = f"\\{install_root.parent.name}\\{install_root.name}\\".replace("'", "''")
     script = (
         "Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like "
-        f"'{root}\\*' -and $_.CreationDate -ge [datetime]'{since}' }} | "
+        f"'*{tail}*' -and $_.CreationDate -ge [datetime]'{since}' }} | "
         "ForEach-Object { $_.ProcessId }"
     )
     out = subprocess.run(

@@ -1,1 +1,4 @@
 - [Digimat failure behaviour](digimat-failure-behaviour.md) — matrix-continuity failure only logged (run continues), random run times/10–12 h hangs, one licence, no separate generate/mesh
+- [RVE watchdog design](rve-watchdog-design.md) — watchdog runner pushed 2026-12-03; stall limit is a guess, licence release untested on Digimat PC
+- [Digimat docs](digimat-docs.md) — docs location on H:, no debug flag, mesh log ini key, nb_refinement_steps, no exit codes
+- [Voxel mesh plan](voxel-mesh-plan.md) — user will test voxel vs conforming later; test design agreed, voxel .daf keywords still needed
