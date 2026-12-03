@@ -89,6 +89,35 @@ MANIFEST_FIELDS = [
 ]
 
 _SEED_LINE = re.compile(r"^random_seed\s*=.*$", re.MULTILINE)
+_SEED_LINE_START = re.compile(r"random_seed\s*=")
+_SEED_TYPE_LINE_START = re.compile(r"random_seed_type\s*=")
+
+
+def _fill_template(template_daf_lines: list[str], name: str) -> list[str]:
+    """Copy of the template lines with the analysis name set and a new random seed.
+
+    Replaces whatever seed the template has (not only "random_seed = 1"), and sets
+    random_seed_type to custom. With "automatic", Digimat stores one seed in the
+    .daf and reuses it, so every sample would otherwise be the same RVE.
+    """
+    out: list[str] = []
+    found_seed = False
+    for line in template_daf_lines:
+        if line == "name = Template\n":
+            line = f"name = {name}\n"
+        elif _SEED_TYPE_LINE_START.match(line):
+            line = "random_seed_type = custom\n"
+        elif _SEED_LINE_START.match(line):
+            line = f"random_seed = {randint(1**10, 9**10)}\n"
+            found_seed = True
+        out.append(line)
+    if not found_seed:
+        raise ValueError(
+            "Template has no 'random_seed =' line, so every sample would get the "
+            "same RVE. Add one (e.g. 'random_seed = 1' with "
+            "'random_seed_type = custom') to the template."
+        )
+    return out
 
 
 def generate_daf(
@@ -107,12 +136,7 @@ def generate_daf(
         state_number = str(i).zfill(fill_len)
         name = f"{new_daf_name}_{state_number}"
         with open(f"{output_dir}/{name}.daf", "w") as out_file:
-            for line in template_daf_lines:
-                if line == "name = Template\n":
-                    line = f"name = {name}\n"
-                if line == "random_seed = 1\n":
-                    line = f"random_seed = {str(randint(1**10, 9**10))}\n"
-                out_file.write(line)
+            out_file.writelines(_fill_template(template_daf_lines, name))
 
 
 def generate_single_daf(
@@ -126,12 +150,7 @@ def generate_single_daf(
         template_daf_lines = in_file.readlines()
     name = new_daf_name
     with open(f"{output_dir}/{name}.daf", "w") as out_file:
-        for line in template_daf_lines:
-            if line == "name = Template\n":
-                line = f"name = {name}\n"
-            if line == "random_seed = 1\n":
-                line = f"random_seed = {str(randint(1**10, 9**10))}\n"
-            out_file.write(line)
+        out_file.writelines(_fill_template(template_daf_lines, name))
 
 
 # ---------------------------------------------------------------------------
