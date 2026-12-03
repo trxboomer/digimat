@@ -104,8 +104,9 @@ def calculate_thermal_conductivity(path: str):
     np.save(f"{path}//tc_tensor", np.array(all_tc, dtype=object))
 
 
-calculate_thermal_conductivity(
-    r"K:\COMET\Students\Zhou_Harry\abaqus\working\FPM14-nolayers_V3\output"
-)
-# python -m post.HFL
+if __name__ == "__main__":
+    calculate_thermal_conductivity(
+        r"K:\COMET\Students\Zhou_Harry\abaqus\working\FPM14-nolayers_V3\output"
+    )
+# python -m digimat_scripts.post.HFL
 # run from Documents folder
