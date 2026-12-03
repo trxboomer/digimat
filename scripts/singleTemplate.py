@@ -26,7 +26,7 @@ Output structure will look like this:
 # Make sure that the analysis name in the daf file is "Template"
 
 
-def singleTemplate(template_file_name,new_daf_name,num_samples,template_directory,temp_dir,output_dir):
+def singleTemplate(template_file_name,new_daf_name,num_samples,template_directory,temp_dir,output_dir,timeout_s):
     job_name = f"{new_daf_name}"
 
     new_dir = f"{temp_dir}\\{job_name}"
@@ -67,7 +67,7 @@ def singleTemplate(template_file_name,new_daf_name,num_samples,template_director
     logger.success("Created new daf files based off template")
 
     rve.batched_run(
-        daf_file_path=digimat_in_dir, output_path=digimat_out_dir, log_path=new_dir
+        daf_file_path=digimat_in_dir, output_path=digimat_out_dir, log_path=new_dir,timeout_s=timeout_s
     )
 
     logger.remove()

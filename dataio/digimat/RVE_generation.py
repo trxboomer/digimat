@@ -16,6 +16,9 @@ from loguru import logger
 import datetime
 import tqdm
 
+import subprocess
+from pathlib import Path
+
 # run digimat to get digimat generated .inps
 # modify .daf file
 # os.getcwd()
@@ -75,15 +78,47 @@ def create_rve(daf_file_path:str, daf_name:str, output_path:str,log_path:str):
     text = f"{digimat_path} -runFEWorkflow input={daf_file_path}\\{daf_name}.daf workingDir={output_path} >> {logs_dir}\\output-{daf_name}.txt 2>&1"
     os.system(text)
     
-def batched_run(daf_file_path: str, output_path: str, log_path: str):
-    filenames = [f for f in os.listdir(daf_file_path) if f.endswith(".daf")]
-    now = datetime.datetime.now()
-    dt_str = now.strftime("%Y%m%d_%H%M%S")
-    logs_dir = f"{output_path}\\logs_{dt_str}"
-    os.mkdir(logs_dir)
-    for files in tqdm.tqdm(filenames, desc="Processing RVE Generation"):
-        text = f"{digimat_path} -runFEWorkflow input={daf_file_path}\\{files} workingDir={output_path} >> {logs_dir}\\output-{files[:-4]}.txt 2>&1"
-        os.system(text)
+def batched_run(
+    daf_file_path: str,
+    output_path: str,
+    log_path:str,
+    timeout_s: float,
+):
+    daf_dir = Path(daf_file_path)
+    out_dir = Path(output_path)
+
+    filenames = list(daf_dir.glob("*.daf"))
+
+    for daf_path in tqdm.tqdm(filenames, desc="Processing RVE Generation"):
+        log_file = Path(log_path) / f"output-{daf_path.stem}.txt"
+
+        # Avoid shell=True and pass each argument as a list.
+        command = [
+            str(digimat_path),
+            "-runFEWorkflow",
+            f"input={daf_path}",
+            f"workingDir={out_dir}",
+        ]
+
+        try:
+            with open(log_file, "w", encoding="utf-8") as log:
+                subprocess.run(
+                    command,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    timeout=timeout_s,
+                    check=False,
+                )
+
+        except subprocess.TimeoutExpired:
+            with open(log_file, "a", encoding="utf-8") as log:
+                log.write(
+                    f"\n\nTIMEOUT: Digimat was killed after {timeout_s} seconds.\n"
+                )
+
+        except OSError as exc:
+            with open(log_file, "a", encoding="utf-8") as log:
+                log.write(f"\n\nFAILED TO START DIGIMAT: {exc}\n")
 
 
 if __name__ == "__main__":
@@ -98,5 +133,5 @@ if __name__ == "__main__":
     batched_run(
         daf_file_path=r"C:\Users\harryhz\Documents\digimat_scripts\digimat\Template\test",
         output_path=r"D:\digimat_test",
-        log_path="",
+        timeout_s= 30*60,
     )
